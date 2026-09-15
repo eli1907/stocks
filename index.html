@@ -1,0 +1,1110 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
+<title>המניות שלי</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="המניות שלי">
+<meta name="theme-color" content="#0b1020">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<style>
+:root{
+  --bg:#0b1020; --bg2:#121a33; --card:#161f3d; --card2:#1c2748;
+  --line:#25325c; --txt:#eef2ff; --dim:#8e9ac4; --dim2:#63709c;
+  --up:#2fd07a; --down:#ff5d5d; --accent:#6ea8ff; --accent2:#3b6fd4;
+  --safe-t:env(safe-area-inset-top); --safe-b:env(safe-area-inset-bottom);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--txt);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Rubik,"Helvetica Neue",Arial,sans-serif;
+  overscroll-behavior-y:contain}
+body{padding-bottom:calc(90px + var(--safe-b))}
+button,input,select{font-family:inherit;color:inherit}
+.num{direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums;font-feature-settings:"tnum"}
+.up{color:var(--up)} .down{color:var(--down)} .flat{color:var(--dim)}
+
+/* ---------- header ---------- */
+header{position:sticky;top:0;z-index:30;background:rgba(11,16,32,.86);
+  backdrop-filter:saturate(160%) blur(14px);-webkit-backdrop-filter:saturate(160%) blur(14px);
+  border-bottom:1px solid var(--line);padding-top:var(--safe-t)}
+.hrow{display:flex;align-items:center;gap:10px;padding:10px 14px 8px}
+.htitle{font-size:19px;font-weight:700;letter-spacing:-.3px}
+.hmeta{font-size:11px;color:var(--dim2);margin-top:1px}
+.spacer{flex:1}
+.iconbtn{width:34px;height:34px;border-radius:11px;border:1px solid var(--line);
+  background:var(--card);display:grid;place-items:center;font-size:15px;cursor:pointer;flex:0 0 auto}
+.iconbtn:active{background:var(--card2)}
+.spin{animation:sp .9s linear infinite}
+@keyframes sp{to{transform:rotate(-360deg)}}
+
+/* index strip */
+.strip{display:flex;gap:8px;overflow-x:auto;padding:0 14px 10px;scrollbar-width:none}
+.strip::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;background:var(--card);border:1px solid var(--line);border-radius:12px;
+  padding:6px 10px;min-width:96px}
+.chip b{display:block;font-size:10.5px;color:var(--dim);font-weight:600;margin-bottom:2px}
+.chip .v{font-size:13px;font-weight:700}
+.chip .c{font-size:11px;font-weight:600}
+
+/* ---------- portfolio summary ---------- */
+.wrap{padding:0 14px}
+.sum{background:linear-gradient(145deg,#1a2450,#141c3a);border:1px solid var(--line);
+  border-radius:18px;padding:15px 16px;margin:14px 0 6px}
+.sum .lbl{font-size:11.5px;color:var(--dim);font-weight:600}
+.sum .big{font-size:30px;font-weight:800;letter-spacing:-1px;margin:3px 0 8px}
+.sum .row2{display:flex;gap:20px}
+.sum .row2 div{flex:1}
+.sum .row2 .lbl{margin-bottom:2px}
+.sum .row2 .v{font-size:15px;font-weight:700}
+
+/* ---------- sections ---------- */
+.sechead{display:flex;align-items:center;gap:8px;margin:20px 0 8px;padding:0 2px}
+.sechead h2{font-size:13px;font-weight:700;color:var(--dim);margin:0;letter-spacing:.2px}
+.sechead .cnt{font-size:11px;color:var(--dim2);background:var(--card);border:1px solid var(--line);
+  border-radius:20px;padding:1px 7px}
+.list{display:flex;flex-direction:column;gap:8px}
+
+.row{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);
+  border-radius:15px;padding:11px 13px;cursor:pointer;transition:background .12s}
+.row:active{background:var(--card2)}
+.rleft{min-width:0;flex:1}
+.rsym{font-size:14.5px;font-weight:700;display:flex;align-items:center;gap:6px}
+.rname{font-size:11.5px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.tag{font-size:9px;font-weight:700;color:var(--dim2);border:1px solid var(--line);
+  border-radius:5px;padding:1px 4px;letter-spacing:.2px}
+.tag.d{color:#c9a227;border-color:#5a4a10;background:#2a2310}
+.spark{flex:0 0 62px;height:30px;opacity:.95}
+.rright{text-align:left;flex:0 0 auto;min-width:92px}
+.rprice{font-size:15px;font-weight:700}
+.rchg{font-size:12px;font-weight:700;margin-top:2px}
+.rpl{font-size:10.5px;color:var(--dim2);margin-top:3px}
+.bell{font-size:10px;color:#c9a227}
+
+.empty{text-align:center;color:var(--dim2);font-size:13px;padding:26px 10px;line-height:1.7;
+  border:1px dashed var(--line);border-radius:15px}
+
+footer{text-align:center;color:var(--dim2);font-size:10.5px;padding:26px 20px 10px;line-height:1.8}
+
+/* ---------- FAB ---------- */
+.fab{position:fixed;bottom:calc(20px + var(--safe-b));left:50%;transform:translateX(-50%);
+  z-index:40;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;border:none;
+  border-radius:30px;padding:13px 24px;font-size:14.5px;font-weight:700;cursor:pointer;
+  box-shadow:0 10px 26px rgba(59,111,212,.45)}
+.fab:active{transform:translateX(-50%) scale(.96)}
+
+/* ---------- sheet ---------- */
+.sheet{position:fixed;inset:0;z-index:60;background:var(--bg);overflow-y:auto;
+  transform:translateY(100%);transition:transform .26s cubic-bezier(.3,.8,.4,1);
+  padding-bottom:calc(30px + var(--safe-b));-webkit-overflow-scrolling:touch}
+.sheet.on{transform:translateY(0)}
+.shead{position:sticky;top:0;background:rgba(11,16,32,.9);backdrop-filter:blur(14px);
+  -webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line);z-index:5;padding-top:var(--safe-t)}
+.shrow{display:flex;align-items:center;gap:10px;padding:11px 14px}
+.shrow h3{font-size:16px;margin:0;font-weight:700;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sbody{padding:16px 14px}
+
+.bigprice{font-size:38px;font-weight:800;letter-spacing:-1.4px}
+.bigchg{font-size:15px;font-weight:700;margin-top:4px}
+.sub{font-size:11.5px;color:var(--dim2);margin-top:6px}
+
+/* עוטף לשורה נוספת במקום לגלול — ככה אף כפתור לא נעלם מהמסך */
+.ranges{display:flex;flex-wrap:wrap;gap:6px;margin:16px 0 10px}
+.rg{flex:0 0 auto;background:var(--card);border:1px solid var(--line);color:var(--dim);
+  border-radius:10px;padding:6px 11px;font-size:12px;font-weight:700;cursor:pointer;white-space:nowrap}
+.rg.on{background:var(--accent2);border-color:var(--accent);color:#fff}
+
+.chartbox{position:relative;height:190px;background:var(--card);border:1px solid var(--line);
+  border-radius:16px;overflow:hidden}
+.chartbox svg{display:block;width:100%;height:100%}
+.cload{position:absolute;inset:0;display:grid;place-items:center;color:var(--dim2);font-size:12px}
+
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:10px 12px}
+.stat b{display:block;font-size:10.5px;color:var(--dim);font-weight:600;margin-bottom:3px}
+.stat span{font-size:14px;font-weight:700}
+
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-top:14px}
+.panel h4{margin:0 0 4px;font-size:13.5px;font-weight:700}
+.panel p.hint{margin:0 0 12px;font-size:11px;color:var(--dim2);line-height:1.6}
+.f2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+label.fld{display:block}
+label.fld span{display:block;font-size:11px;color:var(--dim);margin-bottom:5px;font-weight:600}
+input[type=text],input[type=number],input[type=search],select{width:100%;background:var(--bg2);
+  border:1px solid var(--line);border-radius:11px;padding:11px 12px;font-size:16px;outline:none}
+input:focus,select:focus{border-color:var(--accent)}
+.btn{display:block;width:100%;margin-top:12px;background:var(--accent2);border:1px solid var(--accent);
+  color:#fff;border-radius:12px;padding:12px;font-size:14px;font-weight:700;cursor:pointer}
+.btn.ghost{background:var(--card2);border-color:var(--line);color:var(--txt)}
+.btn.danger{background:#3a1620;border-color:#6d2233;color:#ff9d9d}
+.plbox{margin-top:12px;padding:12px;background:var(--bg2);border:1px solid var(--line);border-radius:12px;
+  display:flex;justify-content:space-between;align-items:center}
+.plbox .l{font-size:11.5px;color:var(--dim)}
+.plbox .r{font-size:17px;font-weight:800}
+.kv{margin-top:14px;background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:4px 12px}
+.kv div{display:flex;justify-content:space-between;align-items:baseline;padding:8px 0;
+  border-bottom:1px solid var(--line);font-size:12.5px}
+.kv div:last-child{border-bottom:none}
+.kv .k{color:var(--dim)}
+.kv .v{font-weight:700;font-size:13.5px}
+.kv div.tot{padding:11px 0}
+.kv div.tot .k{color:var(--txt);font-weight:700;font-size:13px}
+.kv div.tot .v{font-size:18px;font-weight:800}
+
+/* search */
+.sres{display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.sr{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);
+  border-radius:13px;padding:11px 13px;cursor:pointer}
+.sr:active{background:var(--card2)}
+.sr .l{flex:1;min-width:0}
+.sr .s{font-size:14px;font-weight:700}
+.sr .n{font-size:11px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.sr .e{font-size:10px;color:var(--dim2);border:1px solid var(--line);border-radius:6px;padding:2px 6px;flex:0 0 auto}
+.sr.has{opacity:.45}
+
+/* toast */
+#toast{position:fixed;bottom:calc(84px + var(--safe-b));left:50%;transform:translateX(-50%) translateY(20px);
+  z-index:90;background:#25325c;border:1px solid #3d4e85;border-radius:13px;padding:11px 17px;
+  font-size:13px;font-weight:600;opacity:0;transition:.22s;pointer-events:none;max-width:88vw;text-align:center}
+#toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+#toast.alert{background:#4a2410;border-color:#8a4a1c}
+.seg{display:flex;background:var(--bg2);border:1px solid var(--line);border-radius:11px;padding:3px;gap:3px}
+.seg button{flex:1;background:none;border:none;border-radius:8px;padding:8px;font-size:12.5px;
+  font-weight:700;color:var(--dim);cursor:pointer}
+.seg button.on{background:var(--accent2);color:#fff}
+.srow{display:flex;justify-content:space-between;align-items:center;padding:11px 0;border-bottom:1px solid var(--line)}
+.srow:last-child{border-bottom:none}
+.srow .t{font-size:13px;font-weight:600}
+.srow .d{font-size:10.5px;color:var(--dim2);margin-top:2px;line-height:1.5}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="hrow">
+    <div>
+      <div class="htitle">המניות שלי</div>
+      <div class="hmeta" id="hmeta">טוען…</div>
+    </div>
+    <div class="spacer"></div>
+    <button class="iconbtn" id="btnRefresh" title="רענון">↻</button>
+    <button class="iconbtn" id="btnSettings" title="הגדרות">⚙</button>
+  </div>
+  <div class="strip" id="strip"></div>
+</header>
+
+<div class="wrap">
+  <div id="sumBox"></div>
+
+  <div id="secHold" style="display:none">
+    <div class="sechead"><h2>התיק שלי</h2><span class="cnt" id="cntHold">0</span></div>
+    <div class="list" id="listHold"></div>
+  </div>
+
+  <div class="sechead"><h2>רשימת מעקב</h2><span class="cnt" id="cntWatch">0</span></div>
+  <div class="list" id="listWatch"></div>
+
+  <footer>
+    נתוני הבורסה בתל אביב מסופקים בהשהיה של כ‑15 דקות. נתוני ארה״ב כמעט בזמן אמת.<br>
+    הנתונים להתרשמות בלבד ואינם מהווים ייעוץ או המלצה לפעולה בניירות ערך.
+  </footer>
+</div>
+
+<button class="fab" id="fabAdd">＋ הוספת נייר ערך</button>
+
+<!-- ===== detail sheet ===== -->
+<div class="sheet" id="sheetDetail">
+  <div class="shead"><div class="shrow">
+    <button class="iconbtn" data-close="sheetDetail">✕</button>
+    <h3 id="dTitle" dir="auto">—</h3>
+  </div></div>
+  <div class="sbody" id="dBody"></div>
+</div>
+
+<!-- ===== search sheet ===== -->
+<div class="sheet" id="sheetSearch">
+  <div class="shead"><div class="shrow">
+    <button class="iconbtn" data-close="sheetSearch">✕</button>
+    <h3>הוספת נייר ערך</h3>
+  </div></div>
+  <div class="sbody">
+    <input type="search" id="qInput" placeholder="שם חברה או סימול — למשל: טבע, בנק הפועלים, Apple, NVDA" autocomplete="off">
+    <p class="hint" style="font-size:11px;color:var(--dim2);margin:9px 2px 0;line-height:1.6">
+      מחפש בכל הבורסות בעולם — כולל מניות «יתר» קטנות בתל אביב. ניירות ישראליים מסתיימים
+      ב‑<span class="num">.TA</span>. בעברית יש מילון של עשרות השמות המוכרים; לשאר, חפש באנגלית
+      (Teva) או לפי הסימול (<span class="num">TEVA.TA</span>).
+    </p>
+    <div class="sres" id="qRes"></div>
+  </div>
+</div>
+
+<!-- ===== settings sheet ===== -->
+<div class="sheet" id="sheetSettings">
+  <div class="shead"><div class="shrow">
+    <button class="iconbtn" data-close="sheetSettings">✕</button>
+    <h3>הגדרות</h3>
+  </div></div>
+  <div class="sbody" id="setBody"></div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+"use strict";
+/* ============================================================
+   המניות שלי — מעקב מניות אישי
+   מקור נתונים: Yahoo Finance (דרך ממסר שמאפשר גישה מהדפדפן)
+   כל ההעדפות נשמרות מקומית במכשיר בלבד.
+   ============================================================ */
+
+/* ---------- 1. אחסון מקומי ---------- */
+const KEY = 'mniot.v2';
+const DEF = {
+  items: [
+    { sym:'MPP.TA',  qty:0, cost:0, above:null, below:null, fired:{} },
+    { sym:'MRIN.TA', qty:0, cost:0, above:null, below:null, fired:{} },
+    { sym:'AAPL',    qty:0, cost:0, above:null, below:null, fired:{} }
+  ],
+  indices: ['TA35.TA','^TA125.TA','^IXIC','^GSPC','ILS=X'],
+  refresh: 30,
+  notify: false,
+  fee: 0,          // עמלת מכירה באחוזים
+  tax: 25,         // מס רווח הון באחוזים
+  cache: {}
+};
+
+/* מילון עברי → סימול. נבדק מול הבורסה — כל סימול כאן אומת שהוא מחזיר מחיר. */
+const HEB = {
+  'POLI.TA':'בנק הפועלים פועלים', 'LUMI.TA':'בנק לאומי לאומי', 'MZTF.TA':'מזרחי טפחות מזרחי',
+  'DSCT.TA':'בנק דיסקונט דיסקונט', 'FIBI.TA':'הבינלאומי בנק בינלאומי', 'JBNK.TA':'בנק ירושלים',
+  'HARL.TA':'הראל ביטוח', 'CLIS.TA':'כלל ביטוח כלל', 'MGDL.TA':'מגדל ביטוח',
+  'MMHD.TA':'מנורה מבטחים', 'PHOE.TA':'הפניקס', 'MTAV.TA':'מיטב בית השקעות',
+  'MPP.TA':'מור גמל מור קופות', 'MRIN.TA':'מור השקעות י.ד. מור', 'ALHE.TA':'אלוני חץ',
+  'NICE.TA':'נייס', 'ESLT.TA':'אלביט מערכות אלביט', 'TSEM.TA':'טאואר סמיקונדקטור',
+  'MTRX.TA':'מטריקס', 'NVMI.TA':'נובה', 'CAMT.TA':'קמטק', 'ORA.TA':'אורמת',
+  'GILT.TA':'גילת', 'PERI.TA':'פריון', 'AUDC.TA':'אודיוקודס', 'MLTH.TA':'מלם תים מלם',
+  'TEVA.TA':'טבע', 'KMDA.TA':'קמהדע', 'INCR.TA':'אינטרקיור',
+  'NWMD.TA':'ניו מד אנרג׳י דלק קידוחים', 'ENOG.TA':'אנרג׳יאן', 'RATI.TA':'רציו',
+  'ORL.TA':'בזן בתי זיקוק', 'ICL.TA':'כיל כימיקלים לישראל', 'AZRG.TA':'עזריאלי',
+  'MLSR.TA':'מליסרון', 'AMOT.TA':'אמות', 'BIG.TA':'ביג', 'SKBN.TA':'שיכון ובינוי',
+  'ASHG.TA':'אשטרום', 'PTBL.TA':'נכסים ובנין', 'SAE.TA':'שופרסל', 'RLRE.TA':'רמי לוי',
+  'VCTR.TA':'ויקטורי', 'FOX.TA':'פוקס ויזל פוקס', 'STRS.TA':'שטראוס', 'BEZQ.TA':'בזק',
+  'CEL.TA':'סלקום', 'PTNR.TA':'פרטנר', 'ELAL.TA':'אל על', 'ISRA.TA':'ישראמקו',
+  'ELTR.TA':'אלקטרה', 'SPEN.TA':'שפיר הנדסה שפיר', 'ILCO.TA':'החברה לישראל',
+  'ENLT.TA':'אנלייט', 'DORL.TA':'דוראל', 'NOFR.TA':'נופר אנרג׳י', 'BSEN.TA':'בית שמש מנועים',
+  'ENRG.TA':'אנרג׳יקס', 'MISH.TA':'מבטח שמיר', 'ARYT.TA':'אריית', 'MSHR.TA':'מישורים',
+  'ORON.TA':'אורון', 'GNRS.TA':'ג׳נריישן קפיטל', 'ELLO.TA':'אלומיי', 'ISHO.TA':'ישראס',
+  'RPCE.TA':'רפק אנרגיה רפק', 'TATT.TA':'תת טכנולוגיות',
+  'TA35.TA':'תא 35 ת״א 35 מדד', '^TA125.TA':'תא 125 ת״א 125 מדד', 'TA90.TA':'תא 90 ת״א 90 מדד'
+};
+let S = load();
+function load(){
+  try{
+    const raw = JSON.parse(localStorage.getItem(KEY));
+    if(raw && Array.isArray(raw.items)) return Object.assign({}, DEF, raw);
+  }catch(e){}
+  return JSON.parse(JSON.stringify(DEF));
+}
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
+const item = s => S.items.find(i => i.sym === s);
+
+/* ---------- 2. שכבת הנתונים ---------- */
+const Y = 'https://query1.finance.yahoo.com';
+const RELAYS = [
+  { n:'jina',   u:x => 'https://r.jina.ai/' + x, h:{'x-return-format':'text'} },
+  { n:'direct', u:x => x, h:{} },
+  { n:'allorg', u:x => 'https://api.allorigins.win/raw?url=' + encodeURIComponent(x), h:{} }
+];
+let relayIdx = 0;
+
+function parseLoose(t){
+  try{ return JSON.parse(t); }catch(e){}
+  const i = t.indexOf('{');                 // ממסרים מסוימים עוטפים בטקסט
+  const j = t.lastIndexOf('}');
+  if(i >= 0 && j > i) return JSON.parse(t.slice(i, j + 1));
+  throw new Error('bad json');
+}
+
+async function api(path){
+  const url = Y + path;
+  let lastErr;
+  for(let k = 0; k < RELAYS.length; k++){
+    const r = RELAYS[(relayIdx + k) % RELAYS.length];
+    try{
+      const ctl = new AbortController();
+      const to = setTimeout(() => ctl.abort(), 14000);
+      const res = await fetch(r.u(url), { headers:r.h, signal:ctl.signal });
+      clearTimeout(to);
+      if(!res.ok) throw new Error('http ' + res.status);
+      const data = parseLoose(await res.text());
+      relayIdx = (relayIdx + k) % RELAYS.length;   // נדבק למה שעובד
+      return data;
+    }catch(e){ lastErr = e; }
+  }
+  throw lastErr || new Error('fetch failed');
+}
+
+const sparkURL = syms =>
+  '/v7/finance/spark?symbols=' + encodeURIComponent(syms.join(',')) + '&interval=5m&range=1d';
+
+async function fetchQuotes(syms){
+  if(!syms.length) return {};
+  const out = {};
+  // קבוצות של 10 — מעל זה השרת מחזיר תשובה חלקית או נכשל
+  for(let i = 0; i < syms.length; i += 10){
+    const part = syms.slice(i, i + 10);
+    const j = await api(sparkURL(part));
+    (j?.spark?.result || []).forEach(r => {
+      const rp = r.response && r.response[0];
+      if(!rp || !rp.meta) return;
+      const m = rp.meta;
+      const closes = (rp.indicators?.quote?.[0]?.close || []).filter(v => v != null);
+      out[r.symbol] = {
+        sym:r.symbol,
+        name:m.longName || m.shortName || r.symbol,
+        price:m.regularMarketPrice,
+        prev:(m.chartPreviousClose ?? m.previousClose),
+        cur:m.currency || '',
+        exch:m.fullExchangeName || m.exchangeName || '',
+        tz:m.exchangeTimezoneName || '',
+        time:m.regularMarketTime,
+        dHigh:m.regularMarketDayHigh, dLow:m.regularMarketDayLow,
+        wHigh:m.fiftyTwoWeekHigh, wLow:m.fiftyTwoWeekLow,
+        vol:m.regularMarketVolume,
+        period:m.currentTradingPeriod?.regular || null,
+        gmt:m.gmtoffset || 0,
+        series:closes
+      };
+    });
+  }
+  return out;
+}
+
+/* ---------- 3. עיצוב מספרים ותאריכים ---------- */
+const SYMB = { USD:'$', EUR:'€', GBP:'£', ILS:'₪', ILA:'אג׳' };
+function nf(v, d){ return v.toLocaleString('en-US', { minimumFractionDigits:d, maximumFractionDigits:d }); }
+function decs(p, cur){
+  if(cur === 'ILA') return Number.isInteger(p) ? 0 : 2;
+  if(Math.abs(p) < 10) return cur === 'ILS' && p < 10 ? 4 : 2;
+  return 2;
+}
+function fmtPrice(p, cur){
+  if(p == null || isNaN(p)) return '—';
+  return nf(p, decs(p, cur));
+}
+function fmtWithCur(p, cur){
+  if(p == null || isNaN(p)) return '—';
+  const s = SYMB[cur] || cur || '';
+  if(cur === 'ILA') return fmtPrice(p, cur) + ' ' + s;
+  if(cur === 'USD' || cur === 'EUR' || cur === 'GBP') return s + fmtPrice(p, cur);
+  return fmtPrice(p, cur) + (s ? ' ' + s : '');
+}
+function fmtIls(v){
+  if(v == null || isNaN(v)) return '—';
+  const a = Math.abs(v);
+  const d = a >= 100 ? 0 : a >= 10 ? 1 : 2;
+  return nf(v, d) + ' ₪';
+}
+function pct(v){ return (v > 0 ? '+' : '') + v.toFixed(2) + '%'; }
+function cls(v){ return v > 0.0001 ? 'up' : v < -0.0001 ? 'down' : 'flat'; }
+function arrow(v){ return v > 0.0001 ? '▲' : v < -0.0001 ? '▼' : '•'; }
+function fmtVol(v){
+  if(!v) return '—';
+  if(v >= 1e9) return (v/1e9).toFixed(1) + 'B';
+  if(v >= 1e6) return (v/1e6).toFixed(1) + 'M';
+  if(v >= 1e3) return (v/1e3).toFixed(0) + 'K';
+  return String(v);
+}
+const isTase = s => /\.TA$/i.test(s);
+/* שער דולר/שקל להמרת שווי התיק */
+function usdIls(){ return LIVE['ILS=X']?.price || 3.7; }
+function toIls(v, cur){
+  if(v == null || isNaN(v)) return null;
+  if(cur === 'ILA') return v / 100;
+  if(cur === 'ILS') return v;
+  if(cur === 'USD') return v * usdIls();
+  return v * usdIls();            // קירוב לשאר המטבעות
+}
+function marketOpen(q){
+  if(!q?.period) return false;
+  const n = Math.floor(Date.now() / 1000);
+  return n >= q.period.start && n <= q.period.end;
+}
+
+/* ---------- 4. גרפים ב‑SVG ---------- */
+function sparkSVG(series, up, w, h){
+  if(!series || series.length < 2) return '';
+  const mn = Math.min(...series), mx = Math.max(...series), rg = (mx - mn) || 1;
+  const step = w / (series.length - 1);
+  const pts = series.map((v, i) => [i * step, h - 2 - ((v - mn) / rg) * (h - 4)]);
+  const d = pts.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' ');
+  const c = up ? '#2fd07a' : '#ff5d5d';
+  return '<svg viewBox="0 0 ' + w + ' ' + h + '" preserveAspectRatio="none" dir="ltr">' +
+    '<path d="' + d + '" fill="none" stroke="' + c + '" stroke-width="1.8" ' +
+    'stroke-linecap="round" stroke-linejoin="round"/></svg>';
+}
+
+function bigChart(series, times, up, cur){
+  const W = 600, H = 190, P = 8;
+  if(!series || series.length < 2)
+    return '<div class="cload">אין נתוני גרף לתקופה הזו</div>';
+  const mn = Math.min(...series), mx = Math.max(...series), rg = (mx - mn) || 1;
+  const step = (W - P * 2) / (series.length - 1);
+  const x = i => P + i * step;
+  const y = v => P + (H - P * 2) - ((v - mn) / rg) * (H - P * 2);
+  const line = series.map((v, i) => (i ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(v).toFixed(1)).join(' ');
+  const area = line + ' L' + x(series.length - 1).toFixed(1) + ' ' + H + ' L' + x(0).toFixed(1) + ' ' + H + ' Z';
+  const c = up ? '#2fd07a' : '#ff5d5d';
+  const id = 'g' + Math.random().toString(36).slice(2, 7);
+  let grid = '';
+  for(let k = 1; k <= 3; k++){
+    const gy = P + ((H - P * 2) / 4) * k;
+    grid += '<line x1="' + P + '" y1="' + gy + '" x2="' + (W - P) + '" y2="' + gy +
+            '" stroke="#25325c" stroke-width="1" stroke-dasharray="3 5"/>';
+  }
+  return '<div style="position:absolute;inset:0 0 19px 0">' +
+    '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" dir="ltr">' +
+    '<defs><linearGradient id="' + id + '" x1="0" y1="0" x2="0" y2="1">' +
+      '<stop offset="0%" stop-color="' + c + '" stop-opacity=".30"/>' +
+      '<stop offset="100%" stop-color="' + c + '" stop-opacity="0"/></linearGradient></defs>' +
+    grid +
+    '<path d="' + area + '" fill="url(#' + id + ')"/>' +
+    '<path d="' + line + '" fill="none" stroke="' + c + '" stroke-width="2.1" ' +
+    'stroke-linecap="round" stroke-linejoin="round"/></svg>' +
+    '<div style="position:absolute;top:6px;left:10px;font-size:10px;color:var(--dim2);direction:ltr">' +
+      fmtPrice(mx, cur) + '</div>' +
+    '<div style="position:absolute;bottom:2px;left:10px;font-size:10px;color:var(--dim2);direction:ltr">' +
+      fmtPrice(mn, cur) + '</div></div>' + dateAxis(times);
+}
+
+function shortDate(ts, withTime){
+  const d = new Date(ts * 1000), p = n => String(n).padStart(2, '0');
+  return withTime ? p(d.getHours()) + ':' + p(d.getMinutes())
+                  : p(d.getDate()) + '.' + p(d.getMonth() + 1) + '.' + String(d.getFullYear()).slice(2);
+}
+function dateAxis(times){
+  if(!times || times.length < 2) return '';
+  const intra = (times[times.length - 1] - times[0]) < 3 * 86400;
+  return '<div style="position:absolute;left:0;right:0;bottom:0;height:19px;display:flex;' +
+    'justify-content:space-between;align-items:center;padding:0 10px;direction:ltr;' +
+    'font-size:9.5px;color:var(--dim2);background:var(--bg2);border-top:1px solid var(--line)">' +
+    '<span>' + shortDate(times[0], intra) + '</span>' +
+    '<span>' + shortDate(times[times.length - 1], intra) + '</span></div>';
+}
+
+/* ---------- 5. מצב חי ורינדור ---------- */
+let LIVE = S.cache || {};
+let busy = false, timer = null;
+
+function allSymbols(){
+  return Array.from(new Set(S.items.map(i => i.sym).concat(S.indices)));
+}
+
+async function refresh(manual){
+  if(busy) return;
+  busy = true;
+  document.getElementById('btnRefresh').classList.add('spin');
+  try{
+    const q = await fetchQuotes(allSymbols());
+    if(Object.keys(q).length){
+      LIVE = Object.assign({}, LIVE, q);
+      S.cache = LIVE; save();
+      checkAlerts();
+    }
+    render();
+    setMeta();
+  }catch(e){
+    render();
+    document.getElementById('hmeta').textContent = 'אין חיבור לנתונים — מציג נתונים אחרונים';
+    if(manual) toast('לא הצלחתי להתחבר. נסה שוב בעוד רגע.');
+  }finally{
+    busy = false;
+    document.getElementById('btnRefresh').classList.remove('spin');
+  }
+}
+
+function setMeta(){
+  const t = new Date().toLocaleTimeString('he-IL', { hour:'2-digit', minute:'2-digit' });
+  const open = S.items.some(i => marketOpen(LIVE[i.sym]));
+  document.getElementById('hmeta').innerHTML =
+    (open ? '<span style="color:var(--up)">●</span> מסחר פעיל · ' : '<span style="color:var(--dim2)">●</span> מסחר סגור · ') +
+    'עודכן ' + t;
+}
+
+function render(){
+  renderStrip();
+  renderSummary();
+  const hold  = S.items.filter(i => i.qty > 0);
+  const watch = S.items.filter(i => !(i.qty > 0));
+  document.getElementById('secHold').style.display = hold.length ? '' : 'none';
+  document.getElementById('cntHold').textContent = hold.length;
+  document.getElementById('cntWatch').textContent = watch.length;
+  document.getElementById('listHold').innerHTML = hold.map(rowHTML).join('');
+  document.getElementById('listWatch').innerHTML = watch.length
+    ? watch.map(rowHTML).join('')
+    : '<div class="empty">אין כאן ניירות עדיין.<br>לחץ על «הוספת נייר ערך» כדי להתחיל.</div>';
+  document.querySelectorAll('[data-sym]').forEach(el => {
+    el.onclick = () => openDetail(el.getAttribute('data-sym'));
+  });
+}
+
+function rowHTML(it){
+  const q = LIVE[it.sym];
+  if(!q) return '<div class="row" data-sym="' + it.sym + '"><div class="rleft">' +
+    '<div class="rsym num">' + it.sym + '</div><div class="rname">טוען…</div></div></div>';
+  const ch  = q.price - q.prev;
+  const chp = q.prev ? (ch / q.prev) * 100 : 0;
+  const c   = cls(chp);
+  let pl = '';
+  if(it.qty > 0){
+    const val = toIls(q.price * it.qty, q.cur);
+    const pnl = it.cost > 0 ? toIls((q.price - it.cost) * it.qty, q.cur) : null;
+    pl = '<div class="rpl num">' + fmtIls(val) +
+      (pnl != null ? ' · <span class="' + cls(pnl) + '">' + (pnl > 0 ? '+' : '') + fmtIls(pnl) + '</span>' : '') +
+      '</div>';
+  }
+  const alert = (it.above || it.below) ? '<span class="bell">🔔</span>' : '';
+  return '<div class="row" data-sym="' + it.sym + '">' +
+    '<div class="rleft">' +
+      '<div class="rsym"><span class="num">' + it.sym.replace(/\.TA$/, '') + '</span>' +
+        (isTase(it.sym) ? '<span class="tag d">ת״א 15ד</span>' : '<span class="tag">' + (q.cur || '') + '</span>') +
+        alert +
+      '</div>' +
+      '<div class="rname" dir="auto">' + esc(q.name) + '</div>' +
+    '</div>' +
+    '<div class="spark">' + sparkSVG(q.series, chp >= 0, 62, 30) + '</div>' +
+    '<div class="rright">' +
+      '<div class="rprice num">' + fmtPrice(q.price, q.cur) + '</div>' +
+      '<div class="rchg num ' + c + '">' + arrow(chp) + ' ' + pct(chp) + '</div>' +
+      pl +
+    '</div></div>';
+}
+
+function renderStrip(){
+  const NAMES = { 'TA35.TA':'ת״א 35', '^TA125.TA':'ת״א 125', '^IXIC':'נאסד״ק', '^GSPC':'S&P 500', 'ILS=X':'דולר/שקל' };
+  document.getElementById('strip').innerHTML = S.indices.map(s => {
+    const q = LIVE[s];
+    if(!q) return '<div class="chip"><b>' + (NAMES[s] || s) + '</b><div class="v">…</div></div>';
+    const chp = q.prev ? ((q.price - q.prev) / q.prev) * 100 : 0;
+    return '<div class="chip"><b>' + (NAMES[s] || s) + '</b>' +
+      '<div class="v num">' + fmtPrice(q.price, q.cur) + '</div>' +
+      '<div class="c num ' + cls(chp) + '">' + pct(chp) + '</div></div>';
+  }).join('');
+}
+
+function renderSummary(){
+  const hold = S.items.filter(i => i.qty > 0 && LIVE[i.sym]);
+  if(!hold.length){ document.getElementById('sumBox').innerHTML = ''; return; }
+  let val = 0, day = 0, pnl = 0, costed = 0;
+  hold.forEach(i => {
+    const q = LIVE[i.sym];
+    val += toIls(q.price * i.qty, q.cur);
+    day += toIls((q.price - q.prev) * i.qty, q.cur);
+    if(i.cost > 0){
+      pnl    += toIls((q.price - i.cost) * i.qty, q.cur);
+      costed += toIls(i.cost * i.qty, q.cur);
+    }
+  });
+  const dayPct = (val - day) ? (day / (val - day)) * 100 : 0;
+  const pnlPct = costed ? (pnl / costed) * 100 : 0;
+  document.getElementById('sumBox').innerHTML =
+    '<div class="sum"><div class="lbl">שווי התיק</div>' +
+    '<div class="big num">' + fmtIls(val) + '</div>' +
+    '<div class="row2">' +
+      '<div><div class="lbl">שינוי היום</div><div class="v num ' + cls(day) + '">' +
+        (day > 0 ? '+' : '') + fmtIls(day) + ' (' + pct(dayPct) + ')</div></div>' +
+      (costed ? '<div><div class="lbl">רווח/הפסד כולל</div><div class="v num ' + cls(pnl) + '">' +
+        (pnl > 0 ? '+' : '') + fmtIls(pnl) + ' (' + pct(pnlPct) + ')</div></div>' : '') +
+    '</div></div>';
+}
+
+const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* ---------- 6. התראות מחיר ---------- */
+function checkAlerts(){
+  S.items.forEach(it => {
+    const q = LIVE[it.sym];
+    if(!q || q.price == null) return;
+    it.fired = it.fired || {};
+    if(it.above && q.price >= it.above && !it.fired.above){
+      it.fired.above = true; fire(it, 'עלה מעל', it.above, q);
+    }
+    if(it.above && q.price < it.above * 0.995) it.fired.above = false;
+    if(it.below && q.price <= it.below && !it.fired.below){
+      it.fired.below = true; fire(it, 'ירד מתחת ל', it.below, q);
+    }
+    if(it.below && q.price > it.below * 1.005) it.fired.below = false;
+  });
+  save();
+}
+function fire(it, what, lvl, q){
+  const msg = it.sym.replace(/\.TA$/, '') + ' ' + what + ' ' + fmtPrice(lvl, q.cur) +
+              ' — כעת ' + fmtPrice(q.price, q.cur);
+  toast('🔔 ' + msg, true);
+  try{
+    if(S.notify && 'Notification' in window && Notification.permission === 'granted')
+      new Notification('התראת מחיר', { body:msg, tag:it.sym });
+  }catch(e){}
+}
+let tT;
+function toast(m, alert){
+  const el = document.getElementById('toast');
+  el.textContent = m;
+  el.className = 'on' + (alert ? ' alert' : '');
+  clearTimeout(tT);
+  tT = setTimeout(() => { el.className = ''; }, alert ? 6000 : 2600);
+}
+
+/* ---------- 7. מסך פרטי נייר ---------- */
+let curSym = null, curRange = '1d';
+const isoDay = d => new Date(d).toISOString().slice(0, 10);
+let curFrom = isoDay(Date.now() - 90 * 86400000), curTo = isoDay(Date.now());
+const RANGES = {
+  '1d':  { l:'יום',      r:'1d',  i:'5m'  },
+  '5d':  { l:'5 ימים',   r:'5d',  i:'15m' },
+  '1mo': { l:'חודש',     r:'1mo', i:'1d'  },
+  '3mo': { l:'3 חודשים', r:'3mo', i:'1d'  },
+  '1y':  { l:'שנה',      r:'1y',  i:'1d'  },
+  '5y':  { l:'5 שנים',   r:'5y',  i:'1wk' }
+};
+
+function openDetail(sym){
+  curSym = sym; curRange = '1d';
+  drawDetail();
+  show('sheetDetail');
+  loadChart();
+}
+
+function drawDetail(){
+  const it = item(curSym), q = LIVE[curSym];
+  if(!it) return;
+  document.getElementById('dTitle').textContent = q ? q.name : curSym;
+  const ch  = q ? q.price - q.prev : 0;
+  const chp = q && q.prev ? (ch / q.prev) * 100 : 0;
+  let lastT = '';
+  if(q?.time){
+    const dt = new Date(q.time * 1000);
+    const p2 = n => String(n).padStart(2, '0');
+    lastT = '<span class="num">' + p2(dt.getDate()) + '.' + p2(dt.getMonth() + 1) + ' ' +
+            p2(dt.getHours()) + ':' + p2(dt.getMinutes()) + '</span>';
+  }
+
+  const stats = q ? [
+    ['סגירה קודמת', fmtPrice(q.prev, q.cur)],
+    ['מחזור',       fmtVol(q.vol)],
+    ['גבוה היום',   fmtPrice(q.dHigh, q.cur)],
+    ['נמוך היום',   fmtPrice(q.dLow, q.cur)],
+    ['גבוה 52 שב׳', fmtPrice(q.wHigh, q.cur)],
+    ['נמוך 52 שב׳', fmtPrice(q.wLow, q.cur)]
+  ] : [];
+
+  const holdVal = (it.qty > 0 && q) ? toIls(q.price * it.qty, q.cur) : null;
+  const holdPnl = (it.qty > 0 && it.cost > 0 && q) ? toIls((q.price - it.cost) * it.qty, q.cur) : null;
+  const holdPct = (it.cost > 0 && q) ? ((q.price - it.cost) / it.cost) * 100 : null;
+  const unit = q && q.cur === 'ILA' ? 'באגורות' : q ? 'ב' + (SYMB[q.cur] || q.cur) : '';
+
+  document.getElementById('dBody').innerHTML =
+    '<div class="num" style="font-size:11.5px;color:var(--dim2)">' + esc(curSym) +
+      ' · ' + esc(q?.exch || '') + '</div>' +
+    '<div class="bigprice num">' + (q ? fmtPrice(q.price, q.cur) : '—') +
+      '<span style="font-size:15px;color:var(--dim);font-weight:600"> ' + (q ? (SYMB[q.cur] || q.cur) : '') + '</span></div>' +
+    '<div class="bigchg num ' + cls(chp) + '">' + arrow(chp) + ' ' +
+      (ch > 0 ? '+' : '') + fmtPrice(ch, q?.cur) + '  (' + pct(chp) + ')</div>' +
+    '<div class="sub">' + (isTase(curSym) ? 'בהשהיה של כ‑15 דקות · ' : '') +
+      (marketOpen(q) ? 'מסחר פעיל' : 'מסחר סגור') + (lastT ? ' · עסקה אחרונה ' + lastT : '') + '</div>' +
+
+    '<div class="ranges">' + Object.entries(RANGES).map(([k, v]) =>
+      '<button class="rg' + (k === curRange ? ' on' : '') + '" data-rg="' + k + '">' + v.l + '</button>').join('') +
+      '<button class="rg' + (curRange === 'custom' ? ' on' : '') + '" data-rg="custom">📅 תאריכים</button></div>' +
+    '<div id="customRange" style="' + (curRange === 'custom' ? '' : 'display:none') + '">' +
+      '<div class="f2" style="margin-bottom:10px">' +
+        '<label class="fld"><span>מתאריך</span><input type="date" id="fFrom" value="' + curFrom + '" max="' + isoDay(Date.now()) + '"></label>' +
+        '<label class="fld"><span>עד תאריך</span><input type="date" id="fTo" value="' + curTo + '" max="' + isoDay(Date.now()) + '"></label>' +
+      '</div></div>' +
+    '<div class="chartbox" id="chartBox"><div class="cload">טוען גרף…</div></div>' +
+
+    '<div class="grid2">' + stats.map(s =>
+      '<div class="stat"><b>' + s[0] + '</b><span class="num">' + s[1] + '</span></div>').join('') + '</div>' +
+
+    '<div class="panel"><h4>אחזקה בתיק</h4>' +
+      '<p class="hint">מלא כמות ומחיר קנייה ממוצע (' + unit + ') והנייר יעבור ל«התיק שלי» עם חישוב רווח/הפסד. כמות 0 = מעקב בלבד.</p>' +
+      '<div class="f2">' +
+        '<label class="fld"><span>כמות</span><input type="number" id="fQty" inputmode="decimal" step="any" value="' + (it.qty || '') + '" placeholder="0"></label>' +
+        '<label class="fld"><span>מחיר קנייה ממוצע</span><input type="number" id="fCost" inputmode="decimal" step="any" value="' + (it.cost || '') + '" placeholder="0"></label>' +
+      '</div>' +
+      (holdVal != null ?
+        '<div class="plbox"><div><div class="l">שווי אחזקה</div><div class="r num">' + fmtIls(holdVal) + '</div></div>' +
+        (holdPnl != null ? '<div style="text-align:left"><div class="l">רווח/הפסד</div><div class="r num ' + cls(holdPnl) + '">' +
+          (holdPnl > 0 ? '+' : '') + fmtIls(holdPnl) + ' <span style="font-size:12px">(' + pct(holdPct) + ')</span></div></div>' : '') +
+        '</div>' : '') +
+      '<button class="btn" id="saveHold">שמירה</button>' +
+    '</div>' +
+
+    (it.qty > 0 && q ? '<div class="panel"><h4>סימולציית מכירה</h4>' +
+      '<p class="hint">כמה כסף יישאר לך ביד אם תמכור — לפי המחיר הנוכחי או לפי מחיר יעד שתזין. שנה כל שדה והחישוב מתעדכן מיד.</p>' +
+      '<div class="f2">' +
+        '<label class="fld"><span>כמות למכירה</span><input type="number" id="sQty" inputmode="decimal" step="any" value="' + it.qty + '"></label>' +
+        '<label class="fld"><span>מחיר מכירה (' + unit + ')</span><input type="number" id="sPrice" inputmode="decimal" step="any" value="' + q.price + '"></label>' +
+      '</div>' +
+      '<div class="ranges" style="margin:10px 0 2px">' +
+        '<button class="rg" data-sp="0">מחיר נוכחי</button>' +
+        '<button class="rg" data-sp="5">5%+</button>' +
+        '<button class="rg" data-sp="10">10%+</button>' +
+        '<button class="rg" data-sp="20">20%+</button>' +
+        '<button class="rg" data-sp="-10">10%−</button>' +
+      '</div>' +
+      '<div class="f2" style="margin-top:8px">' +
+        '<label class="fld"><span>עמלת מכירה %</span><input type="number" id="sFee" inputmode="decimal" step="any" value="' + S.fee + '"></label>' +
+        '<label class="fld"><span>מס רווח הון %</span><input type="number" id="sTax" inputmode="decimal" step="any" value="' + S.tax + '"></label>' +
+      '</div>' +
+      '<div id="sellOut"></div>' +
+      '<p class="hint" style="margin:12px 0 0">החישוב הוא הערכה לפי השיעורים שהזנת בלבד. שיעור המס בפועל תלוי בנסיבות שלך ובקיזוזי הפסדים — זה לא ייעוץ מס ואני לא יועץ.</p>' +
+    '</div>' : '') +
+
+    '<div class="panel"><h4>התראות מחיר</h4>' +
+      '<p class="hint">תקבל התראה כשהמחיר חוצה את הרף. ההתראה מופיעה כשהאפליקציה פתוחה, וגם כהתראת מערכת אם אישרת בהגדרות.</p>' +
+      '<div class="f2">' +
+        '<label class="fld"><span>התראה מעל</span><input type="number" id="fAbove" inputmode="decimal" step="any" value="' + (it.above || '') + '" placeholder="—"></label>' +
+        '<label class="fld"><span>התראה מתחת</span><input type="number" id="fBelow" inputmode="decimal" step="any" value="' + (it.below || '') + '" placeholder="—"></label>' +
+      '</div>' +
+      '<button class="btn" id="saveAlert">שמירת התראות</button>' +
+    '</div>' +
+
+    '<button class="btn danger" id="delItem" style="margin-top:18px">הסרת הנייר מהרשימה</button>';
+
+  document.querySelectorAll('[data-rg]').forEach(b => b.onclick = () => {
+    curRange = b.getAttribute('data-rg');
+    document.querySelectorAll('[data-rg]').forEach(x => x.classList.toggle('on', x === b));
+    document.getElementById('customRange').style.display = curRange === 'custom' ? '' : 'none';
+    loadChart();
+  });
+  ['fFrom', 'fTo'].forEach(id => {
+    const el = document.getElementById(id);
+    if(el) el.onchange = () => {
+      curFrom = document.getElementById('fFrom').value || curFrom;
+      curTo   = document.getElementById('fTo').value   || curTo;
+      if(curFrom > curTo){ const t = curFrom; curFrom = curTo; curTo = t;
+        document.getElementById('fFrom').value = curFrom; document.getElementById('fTo').value = curTo; }
+      curRange = 'custom';
+      document.querySelectorAll('[data-rg]').forEach(x => x.classList.toggle('on', x.getAttribute('data-rg') === 'custom'));
+      loadChart();
+    };
+  });
+  document.getElementById('saveHold').onclick = () => {
+    const it2 = item(curSym);
+    it2.qty  = parseFloat(document.getElementById('fQty').value)  || 0;
+    it2.cost = parseFloat(document.getElementById('fCost').value) || 0;
+    save(); render(); drawDetail(); loadChart(); toast('נשמר');
+  };
+  document.getElementById('saveAlert').onclick = () => {
+    const it2 = item(curSym);
+    it2.above = parseFloat(document.getElementById('fAbove').value) || null;
+    it2.below = parseFloat(document.getElementById('fBelow').value) || null;
+    it2.fired = {};
+    save(); render(); toast('ההתראות נשמרו');
+  };
+  wireSell(it, q);
+  document.getElementById('delItem').onclick = () => {
+    S.items = S.items.filter(i => i.sym !== curSym);
+    save(); render(); hide('sheetDetail'); toast('הוסר מהרשימה');
+  };
+}
+
+/* ---------- 7ב. סימולציית מכירה ---------- */
+function money(v, cur){
+  if(v == null || isNaN(v)) return '—';
+  if(cur === 'ILA') return fmtIls(v / 100);
+  if(cur === 'ILS') return fmtIls(v);
+  if(cur === 'USD') return '$' + nf(v, Math.abs(v) >= 1000 ? 0 : 2);
+  return nf(v, 2) + ' ' + (SYMB[cur] || cur);
+}
+
+function wireSell(it, q){
+  const el = id => document.getElementById(id);
+  if(!el('sQty') || !q) return;
+
+  const recalc = () => {
+    const qty   = Math.max(0, parseFloat(el('sQty').value) || 0);
+    const price = Math.max(0, parseFloat(el('sPrice').value) || 0);
+    const fee   = Math.max(0, parseFloat(el('sFee').value) || 0);
+    const tax   = Math.max(0, parseFloat(el('sTax').value) || 0);
+    if(S.fee !== fee || S.tax !== tax){ S.fee = fee; S.tax = tax; save(); }
+
+    const gross   = qty * price;
+    const hasCost = it.cost > 0;
+    const cost    = qty * (it.cost || 0);
+    const gain    = hasCost ? gross - cost : null;
+    const feeAmt  = gross * fee / 100;
+    const taxable = hasCost ? Math.max(0, gain - feeAmt) : 0;
+    const taxAmt  = taxable * tax / 100;
+    const net     = gross - feeAmt - taxAmt;
+    const netGain = hasCost ? net - cost : null;
+    const netPct  = hasCost && cost > 0 ? (netGain / cost) * 100 : null;
+    const left    = Math.max(0, (it.qty || 0) - qty);
+
+    const row = (k, v, c) => '<div><span class="k">' + k +
+      '</span><span class="v num ' + (c || '') + '">' + v + '</span></div>';
+    const tot = (k, v, c) => '<div class="tot"><span class="k">' + k +
+      '</span><span class="v num ' + (c || '') + '">' + v + '</span></div>';
+
+    let h = '<div class="kv">' + row('תמורה ברוטו', money(gross, q.cur));
+    if(hasCost){
+      h += row('עלות הרכישה', money(cost, q.cur));
+      h += row('רווח/הפסד לפני מס', (gain > 0 ? '+' : '') + money(gain, q.cur), cls(gain));
+    }
+    if(fee > 0) h += row('עמלת מכירה', '−' + money(feeAmt, q.cur));
+    if(hasCost && taxAmt > 0) h += row('מס רווח הון', '−' + money(taxAmt, q.cur));
+    h += tot('נטו לידך', money(net, q.cur));
+    if(hasCost)
+      h += tot('רווח נטו', (netGain > 0 ? '+' : '') + money(netGain, q.cur) +
+           (netPct != null ? ' <span style="font-size:12px">(' + pct(netPct) + ')</span>' : ''), cls(netGain));
+    if(q.cur !== 'ILA' && q.cur !== 'ILS')
+      h += row('שווה ערך בשקלים', fmtIls(toIls(net, q.cur)));
+    if(left > 0){
+      h += row('נשארות אצלך', nf(left, left % 1 ? 2 : 0) + ' יח׳');
+      h += row('שווי היתרה', money(left * q.price, q.cur));
+    }
+    if(!hasCost)
+      h += row('רווח ומס', 'הזן מחיר קנייה למעלה');
+    el('sellOut').innerHTML = h + '</div>';
+  };
+
+  ['sQty', 'sPrice', 'sFee', 'sTax'].forEach(id => { el(id).oninput = recalc; });
+  document.querySelectorAll('[data-sp]').forEach(b => b.onclick = () => {
+    const p = parseFloat(b.getAttribute('data-sp')) || 0;
+    const v = q.price * (1 + p / 100);
+    el('sPrice').value = q.cur === 'ILA' ? Math.round(v * 10) / 10 : Math.round(v * 100) / 100;
+    recalc();
+  });
+  recalc();
+}
+
+async function loadChart(){
+  const box = document.getElementById('chartBox');
+  if(!box) return;
+  const sym = curSym;
+  box.innerHTML = '<div class="cload">טוען גרף…</div>';
+  let qs;
+  if(curRange === 'custom'){
+    const p1 = Math.floor(new Date(curFrom + 'T00:00:00').getTime() / 1000);
+    const p2 = Math.floor(new Date(curTo   + 'T23:59:59').getTime() / 1000);
+    const days = (p2 - p1) / 86400;
+    const iv = days <= 7 ? '30m' : days <= 1100 ? '1d' : '1wk';
+    qs = '?period1=' + p1 + '&period2=' + p2 + '&interval=' + iv;
+  }else{
+    const rg = RANGES[curRange];
+    qs = '?interval=' + rg.i + '&range=' + rg.r;
+  }
+  try{
+    const j = await api('/v8/finance/chart/' + encodeURIComponent(sym) + qs);
+    if(sym !== curSym) return;
+    const r = j?.chart?.result?.[0];
+    const raw = r?.indicators?.quote?.[0]?.close || [];
+    const ts = r?.timestamp || [];
+    const closes = [], times = [];
+    raw.forEach((v, i) => { if(v != null){ closes.push(v); times.push(ts[i]); } });
+    const cur = r?.meta?.currency;
+    const up = closes.length > 1 ? closes[closes.length - 1] >= closes[0] : true;
+    box.innerHTML = closes.length > 1 ? bigChart(closes, times, up, cur)
+      : '<div class="cload">אין נתוני מסחר בטווח התאריכים שבחרת</div>';
+  }catch(e){
+    if(sym === curSym) box.innerHTML = '<div class="cload">לא הצלחתי לטעון את הגרף</div>';
+  }
+}
+
+/* ---------- 8. חיפוש והוספה ---------- */
+let qTimer = null;
+function openSearch(){
+  document.getElementById('qInput').value = '';
+  document.getElementById('qRes').innerHTML = '';
+  show('sheetSearch');
+  setTimeout(() => document.getElementById('qInput').focus(), 320);
+}
+document.getElementById('qInput').addEventListener('input', e => {
+  clearTimeout(qTimer);
+  const v = e.target.value.trim();
+  if(v.length < 2){ document.getElementById('qRes').innerHTML = ''; return; }
+  qTimer = setTimeout(() => doSearch(v), 320);
+});
+const norm = s => String(s).replace(/[׳״"'\-.,]/g, '').replace(/\s+/g, ' ').trim().toLowerCase();
+function matchHeb(v){
+  const n = norm(v);
+  if(n.length < 2) return [];
+  const hits = [];
+  for(const [sym, names] of Object.entries(HEB)){
+    const nn = norm(names);
+    if(nn.includes(n) || nn.split(' ').some(w => w.startsWith(n)))
+      hits.push({ symbol:sym, shortname:names.split(' ').slice(0, 3).join(' '), exchDisp:'תל אביב', quoteType:'EQUITY' });
+  }
+  return hits.slice(0, 10);
+}
+
+async function doSearch(v){
+  const box = document.getElementById('qRes');
+  box.innerHTML = '<div class="empty">מחפש…</div>';
+  const dict = matchHeb(v);
+  try{
+    const j = await api('/v1/finance/search?q=' + encodeURIComponent(v) +
+                        '&quotesCount=14&newsCount=0&enableFuzzyQuery=true');
+    let list = (j.quotes || []).filter(q => q.symbol &&
+      ['EQUITY','ETF','INDEX','MUTUALFUND','CURRENCY','CRYPTOCURRENCY'].includes(q.quoteType));
+    // בחיפוש בעברית — ניירות ישראליים קודם; באנגלית שומרים על סדר הרלוונטיות
+    if(/[֐-׿]/.test(v))
+      list.sort((a, b) => (isTase(b.symbol) ? 1 : 0) - (isTase(a.symbol) ? 1 : 0));
+    const seen = new Set(dict.map(d => d.symbol));
+    list = dict.concat(list.filter(q => !seen.has(q.symbol)));
+    if(!list.length){ box.innerHTML = noResults(v); wireDirect(); return; }
+    box.innerHTML = list.map(q => {
+      const has = !!item(q.symbol);
+      return '<div class="sr' + (has ? ' has' : '') + '" data-add="' + esc(q.symbol) + '">' +
+        '<div class="l"><div class="s num">' + esc(q.symbol) + '</div>' +
+        '<div class="n" dir="auto">' + esc(q.shortname || q.longname || '') + '</div></div>' +
+        '<div class="e">' + esc(q.exchDisp || '') + '</div></div>';
+    }).join('');
+    box.querySelectorAll('[data-add]').forEach(el => el.onclick = () => addSym(el.getAttribute('data-add')));
+  }catch(e){
+    if(dict.length){
+      box.innerHTML = dict.map(q =>
+        '<div class="sr" data-add="' + esc(q.symbol) + '"><div class="l"><div class="s num">' + esc(q.symbol) +
+        '</div><div class="n">' + esc(q.shortname) + '</div></div><div class="e">תל אביב</div></div>').join('');
+      box.querySelectorAll('[data-add]').forEach(el => el.onclick = () => addSym(el.getAttribute('data-add')));
+    }else{
+      box.innerHTML = noResults(v);
+      wireDirect();
+    }
+  }
+
+  function noResults(q){
+    const guess = q.trim().toUpperCase().replace(/\s+/g, '');
+    const direct = /^[A-Z0-9.\-^]{1,12}$/.test(guess)
+      ? '<div class="sr" id="addDirect" data-direct="' + esc(guess) + '"><div class="l">' +
+        '<div class="s num">' + esc(guess) + '</div><div class="n">הוספה לפי הסימול, כפי שהקלדת</div></div>' +
+        '<div class="e">ישירות</div></div>' : '';
+    return direct + '<div class="empty">לא נמצאו תוצאות עבור «' + esc(q) + '».<br>' +
+      'החיפוש של ספק הנתונים עובד באנגלית. נסה את השם באנגלית (Teva, Bank Leumi)<br>' +
+      'או את הסימול (‏<span class="num">TEVA.TA</span>‏). אם זו מניה ישראלית שאתה עוקב אחריה — ' +
+      'אמור לי ואוסיף אותה למילון העברי.</div>';
+  }
+  function wireDirect(){
+    const d = document.getElementById('addDirect');
+    if(d) d.onclick = () => addSym(d.getAttribute('data-direct'));
+  }
+}
+async function addSym(sym){
+  if(item(sym)){ toast('הנייר כבר ברשימה'); return; }
+  S.items.push({ sym, qty:0, cost:0, above:null, below:null, fired:{} });
+  save(); hide('sheetSearch'); render(); toast('נוסף לרשימה');
+  await refresh();
+  if(!LIVE[sym]){                       // סימול שלא קיים — מסירים במקום להשאיר שורה תקועה
+    S.items = S.items.filter(i => i.sym !== sym);
+    save(); render();
+    toast('לא נמצא נייר בסימול ' + sym);
+  }
+}
+
+/* ---------- 9. הגדרות ---------- */
+function openSettings(){
+  const perm = ('Notification' in window) ? Notification.permission : 'unsupported';
+  document.getElementById('setBody').innerHTML =
+    '<div class="panel"><h4>קצב רענון</h4>' +
+      '<p class="hint">באיזו תדירות למשוך מחירים חדשים כשהאפליקציה פתוחה.</p>' +
+      '<div class="seg" id="segR">' +
+        [15, 30, 60, 300].map(v => '<button data-r="' + v + '"' + (S.refresh === v ? ' class="on"' : '') + '>' +
+          (v < 60 ? v + ' שנ׳' : (v / 60) + ' דק׳') + '</button>').join('') +
+      '</div></div>' +
+
+    '<div class="panel"><h4>התראות מערכת</h4>' +
+      '<p class="hint">כדי לקבל התראות מחיר גם כשהמסך כבוי, צריך לאשר התראות. באייפון זה עובד רק אחרי שהוספת את האפליקציה למסך הבית.</p>' +
+      '<div class="srow"><div><div class="t">מצב נוכחי</div><div class="d">' +
+        (perm === 'granted' ? 'מאושר' : perm === 'denied' ? 'נחסם בהגדרות המכשיר' :
+         perm === 'unsupported' ? 'לא נתמך בדפדפן הזה' : 'לא אושר עדיין') + '</div></div></div>' +
+      (perm === 'default' ? '<button class="btn" id="askNotif">אישור התראות</button>' : '') +
+    '</div>' +
+
+    '<div class="panel"><h4>גיבוי הרשימה</h4>' +
+      '<p class="hint">הרשימה, הכמויות וההתראות שמורות על המכשיר הזה בלבד. כדאי להעתיק גיבוי ולשמור אותו אצלך — למשל בפתק — למקרה שתחליף מכשיר.</p>' +
+      '<button class="btn ghost" id="doExport">העתקת גיבוי</button>' +
+      '<button class="btn ghost" id="doImport">שחזור מגיבוי</button>' +
+    '</div>' +
+
+    '<div class="panel"><h4>על הנתונים</h4>' +
+      '<div class="srow"><div><div class="t">בורסת תל אביב</div><div class="d">השהיה של כ‑15 דקות (זהה לאפליקציות החינמיות)</div></div></div>' +
+      '<div class="srow"><div><div class="t">נאסד״ק ו‑NYSE</div><div class="d">כמעט בזמן אמת בשעות המסחר</div></div></div>' +
+      '<div class="srow"><div><div class="t">מטבעות ומדדים</div><div class="d">בזמן אמת</div></div></div>' +
+      '<p class="hint" style="margin-top:12px">המידע מוצג להתרשמות בלבד, אינו ייעוץ השקעות ואינו תחליף לנתוני הבורסה הרשמיים. אני לא יועץ השקעות.</p>' +
+    '</div>';
+
+  document.querySelectorAll('#segR button').forEach(b => b.onclick = () => {
+    S.refresh = parseInt(b.getAttribute('data-r'), 10);
+    save(); startTimer();
+    document.querySelectorAll('#segR button').forEach(x => x.classList.toggle('on', x === b));
+    toast('עודכן');
+  });
+  const ask = document.getElementById('askNotif');
+  if(ask) ask.onclick = async () => {
+    try{
+      const p = await Notification.requestPermission();
+      S.notify = (p === 'granted'); save(); openSettings();
+      toast(p === 'granted' ? 'ההתראות אושרו' : 'ההתראות לא אושרו');
+    }catch(e){ toast('לא נתמך במכשיר הזה'); }
+  };
+  document.getElementById('doExport').onclick = async () => {
+    const data = JSON.stringify({ items:S.items, indices:S.indices });
+    try{ await navigator.clipboard.writeText(data); toast('הגיבוי הועתק — הדבק אותו בפתק'); }
+    catch(e){ prompt('העתק ושמור את הטקסט הבא:', data); }
+  };
+  document.getElementById('doImport').onclick = () => {
+    const t = prompt('הדבק כאן את הגיבוי:');
+    if(!t) return;
+    try{
+      const o = JSON.parse(t);
+      if(!Array.isArray(o.items)) throw 0;
+      S.items = o.items;
+      if(Array.isArray(o.indices)) S.indices = o.indices;
+      save(); render(); refresh(); hide('sheetSettings'); toast('הרשימה שוחזרה');
+    }catch(e){ toast('הגיבוי לא תקין'); }
+  };
+  show('sheetSettings');
+}
+
+/* ---------- 10. חיווט כללי ---------- */
+function show(id){ document.getElementById(id).classList.add('on'); document.body.style.overflow = 'hidden'; }
+function hide(id){ document.getElementById(id).classList.remove('on'); document.body.style.overflow = ''; }
+document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => hide(b.getAttribute('data-close')));
+document.getElementById('fabAdd').onclick = openSearch;
+document.getElementById('btnSettings').onclick = openSettings;
+document.getElementById('btnRefresh').onclick = () => refresh(true);
+
+function startTimer(){
+  clearInterval(timer);
+  timer = setInterval(() => { if(!document.hidden) refresh(); }, S.refresh * 1000);
+}
+document.addEventListener('visibilitychange', () => { if(!document.hidden) refresh(); });
+
+/* משיכה לרענון */
+let pullY = 0, pulling = false;
+window.addEventListener('touchstart', e => {
+  pulling = (window.scrollY <= 0);
+  pullY = e.touches[0].clientY;
+}, { passive:true });
+window.addEventListener('touchend', e => {
+  if(pulling && (e.changedTouches[0].clientY - pullY) > 90 && window.scrollY <= 0){
+    toast('מרענן…'); refresh(true);
+  }
+  pulling = false;
+}, { passive:true });
+
+render();
+refresh();
+startTimer();
+
+if('serviceWorker' in navigator){
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+</script>
+</body>
+</html>
