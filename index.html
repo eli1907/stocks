@@ -251,6 +251,17 @@ input:focus,select:focus{border-color:var(--accent)}
   <div class="sbody" id="setBody"></div>
 </div>
 
+<div id="syncAsk" style="display:none;position:fixed;inset:0;z-index:95;background:rgba(5,8,18,.78);
+  backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);align-items:center;justify-content:center;padding:20px">
+  <div style="background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px;max-width:350px;width:100%">
+    <h4 style="margin:0 0 6px;font-size:15.5px">קיבלת רשימת מעקב</h4>
+    <p id="syncAskTxt" style="margin:0 0 16px;font-size:12.5px;color:var(--dim);line-height:1.7"></p>
+    <button class="btn" id="syncMerge">מיזוג — להוסיף רק מה שחסר</button>
+    <button class="btn ghost" id="syncYes">החלפה — לדרוס את הרשימה שכאן</button>
+    <button class="btn ghost" id="syncNo">ביטול</button>
+  </div>
+</div>
+
 <div id="toast"></div>
 
 <script>
@@ -311,6 +322,54 @@ function load(){
 }
 function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
 const item = s => S.items.find(i => i.sym === s);
+
+/* ---------- 1ב. העברה בין מכשירים ----------
+   כל הרשימה נארזת לתוך הקישור עצמו. שום דבר לא נשמר בשרת חיצוני. */
+const b64u = {
+  enc(s){
+    const b = new TextEncoder().encode(s);
+    let bin = ''; b.forEach(c => bin += String.fromCharCode(c));
+    return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  },
+  dec(s){
+    const b = atob(s.replace(/-/g, '+').replace(/_/g, '/'));
+    return new TextDecoder().decode(Uint8Array.from(b, c => c.charCodeAt(0)));
+  }
+};
+const n0 = v => (v ? String(v) : '');
+function packState(){
+  const rows = S.items.map(i => [i.sym, n0(i.qty), n0(i.cost), n0(i.above), n0(i.below)].join(','));
+  return b64u.enc('1|' + S.indices.join(',') + '|' + rows.join(';'));
+}
+function unpackState(code){
+  const txt = b64u.dec(String(code).trim());
+  const p = txt.split('|');
+  if(p[0] !== '1') throw new Error('version');
+  const items = (p[2] || '').split(';').filter(Boolean).map(r => {
+    const f = r.split(',');
+    if(!f[0] || !/^[A-Za-z0-9.\-^=]{1,15}$/.test(f[0])) throw new Error('symbol');
+    return { sym:f[0], qty:+f[1] || 0, cost:+f[2] || 0,
+             above:+f[3] || null, below:+f[4] || null, fired:{} };
+  });
+  if(!items.length) throw new Error('empty');
+  const indices = (p[1] || '').split(',').filter(Boolean);
+  return { items, indices: indices.length ? indices : DEF.indices };
+}
+function syncLink(){ return location.origin + location.pathname + '#sync=' + packState(); }
+
+/* קישור נכנס — מציגים אישור לפני שדורסים משהו */
+let pendingSync = null;
+function readIncoming(){
+  const m = (location.hash || '').match(/^#sync=([A-Za-z0-9\-_]+)$/);
+  if(!m) return false;
+  try{ pendingSync = unpackState(m[1]); }catch(e){ pendingSync = 'bad'; }
+  history.replaceState(null, '', location.pathname);
+  return true;
+}
+readIncoming();
+/* אם האפליקציה כבר פתוחה, פתיחת הקישור רק משנה את הכתובת ולא טוענת מחדש —
+   בלי זה לא היה קורה כלום. */
+window.addEventListener('hashchange', () => { if(readIncoming()) askSync(); });
 
 /* ---------- 2. שכבת הנתונים ---------- */
 const Y = 'https://query1.finance.yahoo.com';
@@ -1025,10 +1084,20 @@ function openSettings(){
       (perm === 'default' ? '<button class="btn" id="askNotif">אישור התראות</button>' : '') +
     '</div>' +
 
-    '<div class="panel"><h4>גיבוי הרשימה</h4>' +
-      '<p class="hint">הרשימה, הכמויות וההתראות שמורות על המכשיר הזה בלבד. כדאי להעתיק גיבוי ולשמור אותו אצלך — למשל בפתק — למקרה שתחליף מכשיר.</p>' +
-      '<button class="btn ghost" id="doExport">העתקת גיבוי</button>' +
-      '<button class="btn ghost" id="doImport">שחזור מגיבוי</button>' +
+    '<div class="panel"><h4>העברה למכשיר אחר</h4>' +
+      '<p class="hint">הרשימה שמורה על המכשיר הזה בלבד. הכפתור יוצר קישור שנושא בתוכו את כל מה שהגדרת — המניות, הכמויות, מחירי הקנייה וההתראות. פתח אותו במכשיר השני והכל ייטען לשם.<br>' +
+      'הנתונים נוסעים בתוך הקישור עצמו ולא נשמרים בשום שרת.</p>' +
+      '<button class="btn" id="mkLink">יצירת קישור העברה</button>' +
+      '<div id="linkBox" style="display:none;margin-top:14px">' +
+        '<div id="qrBox" style="display:none;background:#fff;padding:12px;border-radius:14px;' +
+          'justify-content:center;margin-bottom:12px"></div>' +
+        '<p class="hint" id="qrHint" style="display:none;margin:0 0 12px;text-align:center">' +
+          'סרוק את הקוד במצלמה של המכשיר השני</p>' +
+        '<input type="text" id="linkTxt" readonly dir="ltr" style="font-size:12px">' +
+        '<button class="btn ghost" id="copyLink">העתקת הקישור</button>' +
+        '<button class="btn ghost" id="shareLink" style="display:none">שיתוף…</button>' +
+      '</div>' +
+      '<button class="btn ghost" id="doImport" style="margin-top:16px">הדבקת קישור או גיבוי ידני</button>' +
     '</div>' +
 
     '<div class="panel"><h4>על הנתונים</h4>' +
@@ -1052,23 +1121,102 @@ function openSettings(){
       toast(p === 'granted' ? 'ההתראות אושרו' : 'ההתראות לא אושרו');
     }catch(e){ toast('לא נתמך במכשיר הזה'); }
   };
-  document.getElementById('doExport').onclick = async () => {
-    const data = JSON.stringify({ items:S.items, indices:S.indices });
-    try{ await navigator.clipboard.writeText(data); toast('הגיבוי הועתק — הדבק אותו בפתק'); }
-    catch(e){ prompt('העתק ושמור את הטקסט הבא:', data); }
+  document.getElementById('mkLink').onclick = () => {
+    const url = syncLink();
+    document.getElementById('linkTxt').value = url;
+    document.getElementById('linkBox').style.display = 'block';
+    if(navigator.share) document.getElementById('shareLink').style.display = 'block';
+    drawQR(url);
+  };
+  document.getElementById('copyLink').onclick = async () => {
+    const url = document.getElementById('linkTxt').value;
+    try{ await navigator.clipboard.writeText(url); toast('הקישור הועתק'); }
+    catch(e){ document.getElementById('linkTxt').select(); toast('סמן והעתק ידנית'); }
+  };
+  document.getElementById('shareLink').onclick = () => {
+    navigator.share({ title:'המניות שלי', url:document.getElementById('linkTxt').value }).catch(() => {});
   };
   document.getElementById('doImport').onclick = () => {
-    const t = prompt('הדבק כאן את הגיבוי:');
+    const t = (prompt('הדבק כאן קישור העברה, או גיבוי ישן:') || '').trim();
     if(!t) return;
+    const m = t.match(/#sync=([A-Za-z0-9\-_]+)/);
     try{
-      const o = JSON.parse(t);
-      if(!Array.isArray(o.items)) throw 0;
-      S.items = o.items;
-      if(Array.isArray(o.indices)) S.indices = o.indices;
-      save(); render(); refresh(); hide('sheetSettings'); toast('הרשימה שוחזרה');
-    }catch(e){ toast('הגיבוי לא תקין'); }
+      let o;
+      if(m) o = unpackState(m[1]);
+      else{
+        const j = JSON.parse(t);
+        if(!Array.isArray(j.items) || !j.items.length) throw 0;
+        o = { items: j.items.filter(i => i && i.sym).map(i => ({
+                sym:i.sym, qty:+i.qty || 0, cost:+i.cost || 0,
+                above:+i.above || null, below:+i.below || null, fired:{} })),
+              indices: Array.isArray(j.indices) && j.indices.length ? j.indices : S.indices };
+        if(!o.items.length) throw 0;
+      }
+      pendingSync = o;
+      hide('sheetSettings');
+      askSync();                       // אותה בחירה: מיזוג או החלפה
+    }catch(e){ toast('הקישור או הגיבוי לא תקינים'); }
   };
   show('sheetSettings');
+}
+
+/* קוד QR — נטען רק כשצריך; אם הספרייה לא זמינה, הקישור לבדו עושה את העבודה */
+let qrLib = null;
+function loadQR(){
+  if(qrLib) return qrLib;
+  qrLib = new Promise(res => {
+    if(window.QRCode) return res(true);
+    const s = document.createElement('script');
+    s.src = 'https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js';
+    s.onload = () => res(!!window.QRCode);
+    s.onerror = () => res(false);
+    setTimeout(() => res(!!window.QRCode), 6000);
+    document.head.appendChild(s);
+  });
+  return qrLib;
+}
+async function drawQR(url){
+  const box = document.getElementById('qrBox'), hint = document.getElementById('qrHint');
+  if(!box) return;
+  box.innerHTML = '';
+  const ok = await loadQR();
+  if(!ok || url.length > 2200){ box.style.display = 'none'; hint.style.display = 'none'; return; }
+  try{
+    new QRCode(box, { text:url, width:196, height:196, correctLevel:QRCode.CorrectLevel.L });
+    box.style.display = 'flex'; hint.style.display = 'block';
+  }catch(e){ box.style.display = 'none'; hint.style.display = 'none'; }
+}
+
+/* אישור לפני החלפת רשימה שהגיעה מקישור */
+function askSync(){
+  const box = document.getElementById('syncAsk');
+  if(pendingSync === 'bad'){ pendingSync = null; toast('קישור ההעברה לא תקין'); return; }
+  if(!pendingSync) return;
+  const have = new Set(S.items.map(i => i.sym));
+  const missing = pendingSync.items.filter(i => !have.has(i.sym));
+  const n = pendingSync.items.length, cur = S.items.length;
+  document.getElementById('syncAskTxt').innerHTML =
+    'הרשימה שקיבלת מכילה <b>' + n + '</b> ניירות ערך; במכשיר הזה יש <b>' + cur + '</b>.<br><br>' +
+    '<b>מיזוג</b> יוסיף ' + (missing.length ? '<b>' + missing.length + '</b> ניירות שחסרים כאן' : 'כלום — כולם כבר כאן') +
+    ' וישאיר את הכמויות ומחירי הקנייה שלך כמו שהם.<br>' +
+    '<b>החלפה</b> תמחק את מה שיש כאן ותשים במקומו את הרשימה שקיבלת.';
+  box.style.display = 'flex';
+
+  const done = msg => { pendingSync = null; box.style.display = 'none';
+                        save(); render(); refresh(); toast(msg); };
+
+  document.getElementById('syncMerge').onclick = () => {
+    S.items = S.items.concat(missing);
+    pendingSync.indices.forEach(x => { if(!S.indices.includes(x)) S.indices.push(x); });
+    done(missing.length ? 'נוספו ' + missing.length + ' ניירות' : 'הכל כבר היה כאן — לא השתנה דבר');
+  };
+  document.getElementById('syncYes').onclick = () => {
+    S.items = pendingSync.items; S.indices = pendingSync.indices;
+    done('הרשימה הוחלפה');
+  };
+  document.getElementById('syncNo').onclick = () => {
+    pendingSync = null; box.style.display = 'none';
+  };
 }
 
 /* ---------- 10. חיווט כללי ---------- */
@@ -1101,6 +1249,7 @@ window.addEventListener('touchend', e => {
 render();
 refresh();
 startTimer();
+askSync();
 
 if('serviceWorker' in navigator){
   navigator.serviceWorker.register('sw.js').catch(() => {});
