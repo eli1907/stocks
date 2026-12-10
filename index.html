@@ -1192,13 +1192,32 @@ function askSync(){
   const box = document.getElementById('syncAsk');
   if(pendingSync === 'bad'){ pendingSync = null; toast('קישור ההעברה לא תקין'); return; }
   if(!pendingSync) return;
-  const have = new Set(S.items.map(i => i.sym));
-  const missing = pendingSync.items.filter(i => !have.has(i.sym));
+  const byS = new Map(S.items.map(i => [i.sym, i]));
+  const missing = pendingSync.items.filter(i => !byS.has(i.sym));
+
+  /* נייר שכבר קיים כאן אבל שדה אצלו ריק ובמכשיר השני יש בו ערך —
+     המיזוג ישלים אותו. ערך שכבר הזנת כאן לעולם לא נדרס. */
+  const blank = (v) => !(v > 0);
+  const fills = i => {
+    const l = byS.get(i.sym);
+    if(!l) return null;
+    const f = [];
+    if(blank(l.qty)   && i.qty   > 0) f.push('qty');
+    if(blank(l.cost)  && i.cost  > 0) f.push('cost');
+    if(!l.above && i.above) f.push('above');
+    if(!l.below && i.below) f.push('below');
+    return f.length ? { local:l, inc:i, f } : null;
+  };
+  const fillable = pendingSync.items.map(fills).filter(Boolean);
+
   const n = pendingSync.items.length, cur = S.items.length;
+  const parts = [];
+  if(missing.length)  parts.push('יוסיף <b>' + missing.length + '</b> ניירות שחסרים כאן');
+  if(fillable.length) parts.push('ישלים כמויות ומחירי קנייה ל‑<b>' + fillable.length + '</b> ניירות שחסרים להם');
   document.getElementById('syncAskTxt').innerHTML =
     'הרשימה שקיבלת מכילה <b>' + n + '</b> ניירות ערך; במכשיר הזה יש <b>' + cur + '</b>.<br><br>' +
-    '<b>מיזוג</b> יוסיף ' + (missing.length ? '<b>' + missing.length + '</b> ניירות שחסרים כאן' : 'כלום — כולם כבר כאן') +
-    ' וישאיר את הכמויות ומחירי הקנייה שלך כמו שהם.<br>' +
+    '<b>מיזוג</b> ' + (parts.length ? parts.join(', ו') : 'לא ישנה כלום — הכל כבר כאן') + '.<br>' +
+    'מספר שכבר הזנת במכשיר הזה לא יידרס.<br>' +
     '<b>החלפה</b> תמחק את מה שיש כאן ותשים במקומו את הרשימה שקיבלת.';
   box.style.display = 'flex';
 
@@ -1206,9 +1225,13 @@ function askSync(){
                         save(); render(); refresh(); toast(msg); };
 
   document.getElementById('syncMerge').onclick = () => {
+    fillable.forEach(({ local, inc, f }) => f.forEach(k => { local[k] = inc[k]; }));
     S.items = S.items.concat(missing);
     pendingSync.indices.forEach(x => { if(!S.indices.includes(x)) S.indices.push(x); });
-    done(missing.length ? 'נוספו ' + missing.length + ' ניירות' : 'הכל כבר היה כאן — לא השתנה דבר');
+    const msg = [];
+    if(missing.length)  msg.push('נוספו ' + missing.length);
+    if(fillable.length) msg.push('הושלמו ' + fillable.length);
+    done(msg.length ? msg.join(' · ') + ' ניירות' : 'הכל כבר היה כאן — לא השתנה דבר');
   };
   document.getElementById('syncYes').onclick = () => {
     S.items = pendingSync.items; S.indices = pendingSync.indices;
