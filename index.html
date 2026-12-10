@@ -785,6 +785,7 @@ function drawDetail(){
         '<label class="fld"><span>עד תאריך</span><input type="date" id="fTo" value="' + curTo + '" max="' + isoDay(Date.now()) + '"></label>' +
       '</div></div>' +
     '<div class="chartbox" id="chartBox"><div class="cload">טוען גרף…</div></div>' +
+    '<div id="periodStats"></div>' +
 
     '<div class="grid2">' + stats.map(s =>
       '<div class="stat"><b>' + s[0] + '</b><span class="num">' + s[1] + '</span></div>').join('') + '</div>' +
@@ -970,9 +971,57 @@ async function loadChart(){
     const up = closes.length > 1 ? closes[closes.length - 1] >= closes[0] : true;
     box.innerHTML = closes.length > 1 ? bigChart(closes, times, up, cur)
       : '<div class="cload">אין נתוני מסחר בטווח התאריכים שבחרת</div>';
+    periodStats(closes, times, cur);
   }catch(e){
-    if(sym === curSym) box.innerHTML = '<div class="cload">לא הצלחתי לטעון את הגרף</div>';
+    if(sym === curSym){
+      box.innerHTML = '<div class="cload">לא הצלחתי לטעון את הגרף</div>';
+      periodStats(null);
+    }
   }
+}
+
+/* ---------- 7ג. מה המניה עשתה בתקופה שנבחרה ---------- */
+function periodStats(closes, times, cur){
+  const el = document.getElementById('periodStats');
+  if(!el) return;
+  if(!closes || closes.length < 2){ el.innerHTML = ''; return; }
+
+  const it = item(curSym);
+  const first = closes[0], last = closes[closes.length - 1];
+  const chg = last - first;
+  const pc = first ? (chg / first) * 100 : 0;
+
+  let hi = -Infinity, lo = Infinity, hiT = null, loT = null;
+  closes.forEach((v, i) => {
+    if(v > hi){ hi = v; hiT = times[i]; }
+    if(v < lo){ lo = v; loT = times[i]; }
+  });
+
+  const span  = (times[times.length - 1] - times[0]) || 0;
+  const intra = span < 3 * 86400;
+  const when  = t => t ? ' <span style="color:var(--dim2);font-size:10.5px">· ' + shortDate(t, intra) + '</span>' : '';
+  const rl = curRange === 'custom' ? null : RANGES[curRange].l;
+  const label = !rl ? 'בתקופה שבחרת' : (/^\d/.test(rl) ? 'ב‑' : 'ב') + rl;
+  const row = (k, v, c) => '<div><span class="k">' + k + '</span><span class="v num ' + (c || '') + '">' + v + '</span></div>';
+
+  /* כמה התקופה הזו שווה על האחזקה שלך בפועל */
+  let mine = '';
+  if(it && it.qty > 0)
+    mine = row('על האחזקה שלך', (chg > 0 ? '+' : '') + fmtIls(toIls(chg * it.qty, cur)), cls(chg));
+
+  /* כמה המניה רחוקה מהשיא של התקופה */
+  const fromHi = hi ? ((last - hi) / hi) * 100 : 0;
+
+  el.innerHTML = '<div class="kv" style="margin-top:12px">' +
+    '<div class="tot"><span class="k">שינוי ' + label + '</span>' +
+      '<span class="v num ' + cls(pc) + '">' + arrow(pc) + ' ' +
+      (chg > 0 ? '+' : '') + fmtPrice(chg, cur) + ' (' + pct(pc) + ')</span></div>' +
+    mine +
+    row('מחיר בתחילת התקופה', fmtPrice(first, cur) + when(times[0])) +
+    row('הגבוה בתקופה', fmtPrice(hi, cur) + when(hiT)) +
+    row('הנמוך בתקופה', fmtPrice(lo, cur) + when(loT)) +
+    row('מרחק מהגבוה', pct(fromHi), cls(fromHi)) +
+    '</div>';
 }
 
 /* ---------- 8. חיפוש והוספה ---------- */
